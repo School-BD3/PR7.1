@@ -1,0 +1,25 @@
+sitemap iot_rooms label="IoT Моніторинг кімнат" {
+    Frame label="Віртуальні датчики (3 кімнати)" {
+        Text item=Room1_Temp
+        Text item=Room1_Humidity
+        Text item=Room2_Temp
+        Text item=Room2_Humidity
+        Text item=Room3_Temp
+        Text item=Room3_Humidity
+    }
+    Frame label="Аналітика та аномалії" {
+        Text item=Temp_Avg_All
+        Text item=Temp_Min_All
+        Text item=Temp_Max_All
+        Text item=Temp_Delta_MaxMin
+        Text item=Temp_Hourly_Avg_Room1
+        Text item=Temp_Hourly_Avg_Room2
+        Text item=Temp_Hourly_Avg_Room3
+        Text item=Temp_Anomaly_Alert
+        Text item=Temp_Anomaly_Message
+    }
+    Frame label="Графіки температури (за годину та день)" {
+        Chart item=gTemp period=h refresh=60000 service="rrd4j" label="Температура за годину"
+        Chart item=gTemp period=D refresh=60000 service="rrd4j" label="Температура за день"
+    }
+}

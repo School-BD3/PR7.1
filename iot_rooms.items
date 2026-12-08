@@ -1,0 +1,25 @@
+Group gRooms "Усі кімнати"
+Group gTemp "Температура (3 кімнати)" <temperature> (gRooms)
+Group gHumidity "Вологість (3 кімнати)" <humidity> (gRooms)
+Group gAnalytics "Аналітика та аномалії"
+
+Number:Temperature Room1_Temp "Кімната 1: Температура [%.1f °C]" <temperature> (gRooms, gTemp)
+Number:Dimensionless Room1_Humidity "Кімната 1: Вологість [%.0f %%]" <humidity> (gRooms, gHumidity)
+
+Number:Temperature Room2_Temp "Кімната 2: Температура [%.1f °C]" <temperature> (gRooms, gTemp)
+Number:Dimensionless Room2_Humidity "Кімната 2: Вологість [%.0f %%]" <humidity> (gRooms, gHumidity)
+
+Number:Temperature Room3_Temp "Кімната 3: Температура [%.1f °C]" <temperature> (gRooms, gTemp)
+Number:Dimensionless Room3_Humidity "Кімната 3: Вологість [%.0f %%]" <humidity> (gRooms, gHumidity)
+
+Number:Temperature Temp_Avg_All "Середня температура по кімнатах [%.2f °C]" <temperature> (gAnalytics)
+Number:Temperature Temp_Min_All "Мінімальна температура [%.1f °C]" <temperature> (gAnalytics)
+Number:Temperature Temp_Max_All "Максимальна температура [%.1f °C]" <temperature> (gAnalytics)
+Number:Temperature Temp_Delta_MaxMin "Різниця Max - Min [%.1f °C]" <temperature> (gAnalytics)
+
+Number:Temperature Temp_Hourly_Avg_Room1 "Кімната 1: Середня за годину [%.2f °C]" <temperature> (gAnalytics)
+Number:Temperature Temp_Hourly_Avg_Room2 "Кімната 2: Середня за годину [%.2f °C]" <temperature> (gAnalytics)
+Number:Temperature Temp_Hourly_Avg_Room3 "Кімната 3: Середня за годину [%.2f °C]" <temperature> (gAnalytics)
+
+Switch Temp_Anomaly_Alert "Аномалія температури (> 5 °C)" <alarm> (gAnalytics)
+String Temp_Anomaly_Message "Опис аномалії [%s]" <text> (gAnalytics)

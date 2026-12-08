@@ -1,0 +1,11 @@
+Strategies {
+    everyMinute : "0 * * * * ?"
+}
+
+Items {
+    Room1_Temp, Room2_Temp, Room3_Temp,
+    Room1_Humidity, Room2_Humidity, Room3_Humidity : strategy = everyChange, everyMinute, restoreOnStartup
+
+    Temp_Avg_All, Temp_Min_All, Temp_Max_All, Temp_Delta_MaxMin,
+    Temp_Hourly_Avg_Room1, Temp_Hourly_Avg_Room2, Temp_Hourly_Avg_Room3 : strategy = everyChange, everyMinute, restoreOnStartup
+}

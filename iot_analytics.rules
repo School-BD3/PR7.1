@@ -1,0 +1,92 @@
+rule "Обробка температурних даних та детекція аномалій (> 5 °C)"
+when
+    Member of gTemp changed
+then
+    val temps = gTemp.members.filter[ item | item.state instanceof QuantityType<?> ]
+        .map[ item | (item.state as QuantityType<Temperature>).toUnit("°C").doubleValue ]
+
+    if (temps.size != 3) return;
+
+    var double sumVal = 0.0
+    var double minVal = temps.get(0)
+    var double maxVal = temps.get(0)
+
+    for (Double t : temps) {
+        sumVal = sumVal + t
+        if (t < minVal) minVal = t
+        if (t > maxVal) maxVal = t
+    }
+
+    val double avgVal = sumVal / temps.size
+    val double spreadVal = maxVal - minVal
+
+    Temp_Avg_All.postUpdate(avgVal + " °C")
+    Temp_Min_All.postUpdate(minVal + " °C")
+    Temp_Max_All.postUpdate(maxVal + " °C")
+    Temp_Delta_MaxMin.postUpdate(spreadVal + " °C")
+
+    val avg1 = Room1_Temp.averageSince(now.minusHours(1), "rrd4j")
+    val avg2 = Room2_Temp.averageSince(now.minusHours(1), "rrd4j")
+    val avg3 = Room3_Temp.averageSince(now.minusHours(1), "rrd4j")
+    if (avg1 instanceof QuantityType<?>) {
+        Temp_Hourly_Avg_Room1.postUpdate(avg1.toString)
+    }
+    if (avg2 instanceof QuantityType<?>) {
+        Temp_Hourly_Avg_Room2.postUpdate(avg2.toString)
+    }
+    if (avg3 instanceof QuantityType<?>) {
+        Temp_Hourly_Avg_Room3.postUpdate(avg3.toString)
+    }
+
+    var boolean stepAnomaly = false
+    var String stepDetails = ""
+    if (previousState instanceof QuantityType<?> && newState instanceof QuantityType<?>) {
+        val prevC = (previousState as QuantityType<Temperature>).toUnit("°C").doubleValue
+        val currC = (newState as QuantityType<Temperature>).toUnit("°C").doubleValue
+        val diff = Math.abs(currC - prevC)
+        if (diff > 5.0) {
+            stepAnomaly = true
+            stepDetails = String.format("різкий стрибок %s на %.1f °C", triggeringItem.name, diff)
+        }
+    }
+
+    if (spreadVal > 5.0 || stepAnomaly) {
+        Temp_Anomaly_Alert.postUpdate(ON)
+        var String msg = ""
+        if (stepAnomaly && spreadVal > 5.0) {
+            msg = String.format("АНОМАЛІЯ (>5°C): %s; розмах між кімнатами %.1f °C", stepDetails, spreadVal)
+        } else if (stepAnomaly) {
+            msg = String.format("АНОМАЛІЯ (>5°C): %s", stepDetails)
+        } else {
+            msg = String.format("АНОМАЛІЯ (>5°C): різниця Max-Min %.1f °C (Min=%.1f °C, Max=%.1f °C)", spreadVal, minVal, maxVal)
+        }
+        Temp_Anomaly_Message.postUpdate(msg)
+        logWarn("IoT_Analytics", msg)
+    } else {
+        Temp_Anomaly_Alert.postUpdate(OFF)
+        Temp_Anomaly_Message.postUpdate(String.format("Норма (різниця між кімнатами: %.1f °C)", spreadVal))
+    }
+end
+
+
+rule "Генерація тестових показників IoT-датчиків"
+when
+    Time cron "0/30 * * * * ?"
+then
+    val int tick = now.getMinute * 2 + now.getSecond / 30
+    val double baseTemp = 21.0 + (tick % 4) * 0.3
+    val double temp1 = baseTemp
+    val double temp2 = baseTemp + 1.2
+    val double temp3 = if (tick % 10 == 9) baseTemp + 7.0 else baseTemp + 2.0
+
+    val double humidity1 = 45.0 + (tick % 5)
+    val double humidity2 = 50.0 + (tick % 4)
+    val double humidity3 = 42.0 + (tick % 6)
+
+    Room1_Temp.postUpdate(temp1 + " °C")
+    Room2_Temp.postUpdate(temp2 + " °C")
+    Room3_Temp.postUpdate(temp3 + " °C")
+    Room1_Humidity.postUpdate(humidity1 + " %")
+    Room2_Humidity.postUpdate(humidity2 + " %")
+    Room3_Humidity.postUpdate(humidity3 + " %")
+end
